@@ -1,0 +1,1053 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- iPad / iPhone: "Add to Home Screen" opens full-screen like an app -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cú Mèo">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#fbfaf6">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Cú Mèo Thông Thái</title>
+<link rel="icon" href="cumeo.ico">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
+<style>
+/* Layout: one column like a page of a Vietnamese "vở ô li" exercise book; the owl tutor at the top, the mic is the biggest thing on the page. */
+:root {
+  --paper: #fbfaf6; --card: #ffffff; --ink: #2a2440; --ink-soft: #625b7a;
+  --line: rgba(110, 90, 200, .10); --line-bold: rgba(110, 90, 200, .22);
+  --margin: #e8668a; --tim: #5b3fd1; --tim-soft: #ece7ff;
+  --cam: #f29a2e; --cam-soft: #fff1dd; --xanh: #1f9a6b; --xanh-soft: #e0f5ec; --do-soft: #ffe6ea;
+  --shadow: 0 2px 0 rgba(42, 36, 64, .10), 0 10px 28px -14px rgba(42, 36, 64, .35);
+  --f-display: "Baloo 2", "Nunito", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1a1830; --card: #242140; --ink: #f1eefc; --ink-soft: #b4adcf;
+    --line: rgba(170, 150, 255, .07); --line-bold: rgba(170, 150, 255, .15);
+    --margin: #f07a9b; --tim: #a993ff; --tim-soft: #332c5e; --cam: #ffb257; --cam-soft: #3d3022;
+    --xanh: #4fd3a0; --xanh-soft: #1e3a33; --do-soft: #45232f;
+    --shadow: 0 2px 0 rgba(0,0,0,.3), 0 10px 28px -14px rgba(0,0,0,.6);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(90deg, var(--line-bold) 1px, transparent 1px),
+    linear-gradient(var(--line-bold) 1px, transparent 1px),
+    linear-gradient(var(--line) 1px, transparent 1px);
+  background-size: 32px 32px, 32px 32px, 8px 8px;
+  color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.55;
+  padding: max(20px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(48px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+header { display: flex; align-items: center; gap: 14px; }
+.owl { width: 84px; height: 104px; flex: none; }
+header h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(28px, 6vw, 38px); line-height: 1.05; margin: 0; color: var(--tim); }
+header p { margin: 2px 0 0; color: var(--ink-soft); font-weight: 600; }
+.head-text { min-width: 0; flex: 1; }
+.gear { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line-bold); background: var(--card); color: var(--ink-soft); font-size: 22px; cursor: pointer; }
+.speak-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--ink-soft); cursor: pointer; white-space: nowrap; }
+.speak-toggle input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--tim); }
+select, input[type=password], input[type=text] { font: 700 15px var(--f-body); color: var(--ink); background: var(--paper); border: 2px solid var(--line-bold); border-radius: 10px; padding: 6px 8px; }
+.card { background: var(--card); border-radius: 22px; box-shadow: var(--shadow); padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.card p { margin: 0; }
+.label { font-family: var(--f-display); font-weight: 700; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.grades { display: flex; flex-wrap: wrap; gap: 8px; }
+.grade { font: 700 15px var(--f-body); border: 2px solid var(--line-bold); background: transparent; color: var(--ink); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.grade[aria-pressed="true"] { background: var(--tim); border-color: var(--tim); color: #fff; }
+.ask { align-items: center; text-align: center; }
+.mic { width: 132px; height: 132px; border-radius: 50%; border: none; cursor: pointer; background: var(--cam); color: #2a1a00; display: grid; place-items: center; box-shadow: 0 6px 0 #c9771b, 0 16px 30px -10px rgba(242, 154, 46, .7); transition: transform .12s ease, box-shadow .12s ease; }
+.mic:active { transform: translateY(4px); box-shadow: 0 2px 0 #c9771b; }
+.mic svg { width: 56px; height: 56px; }
+.mic.listening { background: var(--margin); color: #fff; animation: pulse 1.4s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 6px 0 #b8405f, 0 0 0 0 rgba(232,102,138,.5);} 70% { box-shadow: 0 6px 0 #b8405f, 0 0 0 22px rgba(232,102,138,0);} 100% { box-shadow: 0 6px 0 #b8405f, 0 0 0 0 rgba(232,102,138,0);} }
+.mic-hint { font-family: var(--f-display); font-weight: 700; font-size: 22px; }
+.partial { min-height: 1.5em; color: var(--ink-soft); font-style: italic; }
+.type-row { display: flex; gap: 8px; width: 100%; }
+textarea { flex: 1; min-width: 0; font: 600 17px var(--f-body); color: var(--ink); background: var(--paper); border: 2px solid var(--line-bold); border-radius: 14px; padding: 10px 12px; resize: vertical; min-height: 52px; }
+.btn { font: 800 16px var(--f-body); border: none; border-radius: 14px; padding: 10px 18px; cursor: pointer; background: var(--tim); color: #fff; }
+.btn.ghost { background: var(--tim-soft); color: var(--tim); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--cam); outline-offset: 2px; }
+.notice { background: var(--cam-soft); border-radius: 14px; padding: 10px 14px; font-weight: 600; font-size: 15px; }
+.answer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.tag { display: inline-block; font: 800 12px var(--f-body); letter-spacing: .05em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: var(--tim-soft); color: var(--tim); }
+.tag.example { background: var(--cam-soft); color: var(--cam); }
+.question-echo { font-family: var(--f-display); font-weight: 700; font-size: 22px; line-height: 1.3; margin: 6px 0 0 !important; }
+.section { border-left: 3px solid var(--margin); padding-left: 14px; display: flex; flex-direction: column; gap: 6px; }
+.section h2 { font-family: var(--f-display); font-size: 19px; margin: 0; color: var(--tim); }
+ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 8px; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; }
+ol.steps li::before { content: counter(s); font: 800 17px var(--f-display); width: 34px; height: 34px; border-radius: 50%; background: var(--tim-soft); color: var(--tim); display: grid; place-items: center; }
+.hints { display: flex; flex-direction: column; gap: 8px; }
+.hint { background: var(--cam-soft); border-radius: 14px; padding: 10px 14px; font-weight: 600; }
+.solve { display: flex; flex-direction: column; gap: 10px; }
+.solve:empty { display: none; }
+.solve h2 { font-family: var(--f-display); font-size: 19px; margin: 6px 0 0; color: var(--tim); }
+ol.solve-steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+.solve-step { background: var(--tim-soft); border-radius: 14px; padding: 10px 14px; }
+.solve-step p { margin: 4px 0 0; }
+.calc { font-family: var(--f-display); font-weight: 800; font-size: 21px; color: var(--tim); }
+.dap-so { background: var(--xanh-soft); border-radius: 16px; padding: 12px 16px; font-size: 18px; }
+.dap-so p { margin: 4px 0 0; font-size: 16px; }
+.think { background: var(--xanh-soft); border-radius: 16px; padding: 14px 16px; font-weight: 700; font-size: 18px; }
+.cheer { color: var(--ink-soft); font-weight: 600; }
+.try { border-top: 2px dashed var(--line-bold); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+.try-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.mic.small { width: 64px; height: 64px; box-shadow: 0 4px 0 #c9771b; }
+.mic.small svg { width: 30px; height: 30px; }
+.feedback { border-radius: 16px; padding: 12px 16px; font-weight: 700; display: flex; flex-direction: column; gap: 4px; }
+.feedback:empty { display: none; }
+.feedback.dung { background: var(--xanh-soft); }
+.feedback.gan_dung, .feedback.chua_ro { background: var(--cam-soft); }
+.feedback.chua_dung { background: var(--do-soft); }
+.feedback .sub { font-weight: 600; }
+.loading { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 18px; }
+.dots span { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--tim); margin-right: 4px; animation: bob 1s infinite ease-in-out; }
+.dots span:nth-child(2) { animation-delay: .15s; } .dots span:nth-child(3) { animation-delay: .3s; }
+@keyframes bob { 0%, 100% { transform: translateY(0); opacity: .4; } 50% { transform: translateY(-6px); opacity: 1; } }
+.settings-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.settings-row input { flex: 1; min-width: 200px; }
+.small { font-size: 14px; color: var(--ink-soft); }
+code { font-size: 14px; background: var(--tim-soft); padding: 1px 6px; border-radius: 6px; }
+.foot { font-size: 14px; color: var(--ink-soft); text-align: center; margin: 0; }
+@media (max-width: 480px) { body { font-size: 16px; } .owl { width: 64px; height: 80px; } .type-row { flex-direction: column; } .card { padding: 16px; } }
+
+/* Large tablets, e.g. iPad Air 13" (1024 x 1366 pt): bigger text and touch targets (at least 44 pt). */
+@media (min-width: 900px) {
+  body { font-size: 19px; }
+  .wrap { max-width: 940px; gap: 22px; }
+  .card { padding: 26px; border-radius: 26px; gap: 16px; }
+  .owl { width: 104px; height: 128px; }
+  header h1 { font-size: 46px; }
+  header p { font-size: 20px; }
+  .gear { width: 52px; height: 52px; font-size: 26px; }
+  .label { font-size: 15px; }
+  .grade { font-size: 18px; padding: 10px 20px; min-height: 48px; }
+  .speak-toggle { font-size: 16px; }
+  select, input[type=password], input[type=text] { font-size: 17px; padding: 8px 10px; min-height: 44px; }
+  .mic { width: 168px; height: 168px; }
+  .mic svg { width: 70px; height: 70px; }
+  .mic.small { width: 76px; height: 76px; }
+  .mic.small svg { width: 34px; height: 34px; }
+  .mic-hint { font-size: 26px; }
+  textarea { font-size: 19px; min-height: 60px; }
+  .btn { font-size: 18px; padding: 13px 22px; min-height: 48px; border-radius: 16px; }
+  .question-echo { font-size: 27px; }
+  .section h2, .solve h2 { font-size: 22px; }
+  ol.steps li { grid-template-columns: 40px 1fr; }
+  ol.steps li::before { width: 40px; height: 40px; font-size: 19px; }
+  .think { font-size: 21px; }
+  .calc { font-size: 24px; }
+  .foot { font-size: 15px; }
+}
+
+/* Large tablets in landscape (iPad Air 13": 1366 x 1024 pt): question on the left, Cú's answer on the right,
+   once there is an answer to show. */
+@media (min-width: 1200px) and (orientation: landscape) {
+  .wrap:has(#answer:not([hidden])) {
+    max-width: 1320px;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+    column-gap: 26px;
+  }
+  .wrap:has(#answer:not([hidden])) > header,
+  .wrap:has(#answer:not([hidden])) > #settings,
+  .wrap:has(#answer:not([hidden])) > .foot { grid-column: 1 / -1; }
+  .wrap:has(#answer:not([hidden])) > section[aria-labelledby="grade-label"] { grid-column: 1; grid-row: 3; }
+  .wrap:has(#answer:not([hidden])) > .ask { grid-column: 1; grid-row: 4; }
+  .wrap:has(#answer:not([hidden])) > #answer {
+    grid-column: 2; grid-row: 3 / span 3;
+    position: sticky; top: max(16px, env(safe-area-inset-top, 0px));
+    max-height: calc(100vh - 40px); overflow-y: auto;
+  }
+  .wrap:has(#answer:not([hidden])) > .foot { grid-row: 6; }
+}
+@media (prefers-reduced-motion: reduce) { .mic.listening, .dots span { animation: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <!-- Professor owl: whole body, graduation cap, round glasses, holding a book -->
+    <svg class="owl" viewBox="0 0 100 124" role="img" aria-label="Cú mèo giáo sư">
+      <!-- feet -->
+      <ellipse cx="40" cy="117" rx="7" ry="3.5" fill="#c9771b"/>
+      <ellipse cx="60" cy="117" rx="7" ry="3.5" fill="#c9771b"/>
+      <!-- body -->
+      <ellipse cx="50" cy="84" rx="31" ry="33" fill="#e8891f"/>
+      <!-- wings -->
+      <ellipse cx="21" cy="86" rx="9" ry="22" fill="#c9771b" transform="rotate(10 21 86)"/>
+      <ellipse cx="79" cy="86" rx="9" ry="22" fill="#c9771b" transform="rotate(-10 79 86)"/>
+      <!-- belly with feather marks -->
+      <ellipse cx="50" cy="90" rx="20" ry="23" fill="#fff1dd"/>
+      <path d="M40 80 q3 3 6 0 M54 80 q3 3 6 0 M44 88 q3 3 6 0 M50 96 q3 3 6 0 M38 96 q3 3 6 0" fill="none" stroke="#e0b98a" stroke-width="1.6" stroke-linecap="round"/>
+      <!-- book held in front -->
+      <rect x="31" y="98" width="38" height="16" rx="2" fill="#5b3fd1"/>
+      <rect x="49" y="98" width="2" height="16" fill="#3d2a96"/>
+      <path d="M35 103 h10 M35 107 h10 M55 103 h10 M55 107 h10" stroke="#d9d0ff" stroke-width="1.4" stroke-linecap="round"/>
+      <!-- head -->
+      <path d="M22 34 L18 16 L34 26 Z M78 34 L82 16 L66 26 Z" fill="#e8891f"/>
+      <ellipse cx="50" cy="44" rx="31" ry="25" fill="#f29a2e"/>
+      <!-- face disc -->
+      <circle cx="38" cy="45" r="13" fill="#fff1dd"/>
+      <circle cx="62" cy="45" r="13" fill="#fff1dd"/>
+      <!-- eyes -->
+      <circle cx="38" cy="45" r="8" fill="#fff"/><circle cx="62" cy="45" r="8" fill="#fff"/>
+      <circle cx="39" cy="46" r="4.5" fill="#2a2440"/><circle cx="61" cy="46" r="4.5" fill="#2a2440"/>
+      <circle cx="40.5" cy="44.5" r="1.5" fill="#fff"/><circle cx="62.5" cy="44.5" r="1.5" fill="#fff"/>
+      <!-- round professor glasses -->
+      <circle cx="38" cy="45" r="10.5" fill="none" stroke="#2a2440" stroke-width="2.4"/>
+      <circle cx="62" cy="45" r="10.5" fill="none" stroke="#2a2440" stroke-width="2.4"/>
+      <path d="M48.5 44 q1.5 -2 3 0" fill="none" stroke="#2a2440" stroke-width="2.4"/>
+      <path d="M27.5 43 L21 40 M72.5 43 L79 40" stroke="#2a2440" stroke-width="2"/>
+      <!-- beak -->
+      <path d="M46 55 L54 55 L50 62 Z" fill="#c9771b"/>
+      <!-- graduation cap (mortarboard) with tassel -->
+      <path d="M33 21 Q50 27 67 21 L67 28 Q50 34 33 28 Z" fill="#2a2440"/>
+      <path d="M50 4 L86 14 L50 24 L14 14 Z" fill="#2a2440" stroke="#4b3f7a" stroke-width="1"/>
+      <circle cx="50" cy="14" r="2.2" fill="#f5c542"/>
+      <path d="M50 14 L80 18 L80 31" fill="none" stroke="#f5c542" stroke-width="1.8"/>
+      <path d="M77 30 h6 l-1 7 h-4 Z" fill="#f5c542"/>
+    </svg>
+    <div class="head-text">
+      <h1>Cú Mèo Thông Thái</h1>
+      <p>Chăm chỉ hôm nay - Thành công ngày mai !</p>
+    </div>
+    <button class="gear" id="gear" type="button" aria-label="Cài đặt cho bố mẹ" title="Cài đặt cho bố mẹ">⚙</button>
+  </header>
+
+  <section class="card" id="settings" hidden aria-labelledby="set-label">
+    <span class="label" id="set-label">Cài đặt cho bố mẹ</span>
+    <div class="settings-row">
+      <label class="speak-toggle">Bộ não của Cú
+        <select id="providerSel">
+          <option value="free">Miễn phí, tự luân phiên nhiều AI (không cần đăng nhập)</option>
+          <option value="claude">Claude (cần khoá API, trả lời hay hơn)</option>
+        </select>
+      </label>
+      <button class="btn ghost" id="closeSettings" type="button">Đóng</button>
+    </div>
+    <div id="freeInfo" style="display:flex;flex-direction:column;gap:8px">
+      <p class="small">Cú dùng lần lượt nhiều AI miễn phí, không cần tài khoản. Khi một AI hết lượt hoặc bị lỗi, Cú tự chuyển sang AI tiếp theo nên bé không phải chờ. Câu hỏi được gửi tới các máy chủ này, vì vậy bé không nên nói tên, địa chỉ hay thông tin riêng.</p>
+      <ul class="small" id="brainList" style="margin:0;padding-left:20px"></ul>
+      <span class="label" style="margin-top:6px">Thêm AI có khoá (không bắt buộc)</span>
+      <p class="small">Dán <b>khoá API</b> (API key), không phải mật khẩu email. Khoá chỉ được lưu trên máy tính này.</p>
+      <div class="settings-row">
+        <input type="password" id="key-gemini" placeholder="Khoá Google Gemini (miễn phí, từ aistudio.google.com/apikey)" autocomplete="off" spellcheck="false">
+        <button class="btn" id="save-gemini" type="button">Lưu</button>
+        <button class="btn ghost" id="remove-gemini" type="button" hidden>Xoá</button>
+      </div>
+      <p class="small" id="status-gemini"></p>
+      <div class="settings-row">
+        <input type="password" id="key-openai" placeholder="Khoá OpenAI GPT (trả phí, từ platform.openai.com/api-keys)" autocomplete="off" spellcheck="false">
+        <button class="btn" id="save-openai" type="button">Lưu</button>
+        <button class="btn ghost" id="remove-openai" type="button" hidden>Xoá</button>
+      </div>
+      <p class="small" id="status-openai"></p>
+    </div>
+    <div id="claudeBox" style="display:flex;flex-direction:column;gap:10px">
+      <p>Bố mẹ tạo khoá tại <code>console.anthropic.com</code> → <b>API Keys</b> → <b>Create Key</b>, rồi dán vào ô dưới đây. Khoá chỉ được lưu trên máy tính này. Mỗi câu hỏi tốn một ít phí API.</p>
+      <div class="settings-row">
+        <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
+        <button class="btn" id="saveKey" type="button">Lưu</button>
+      </div>
+      <label class="speak-toggle">Mô hình
+        <select id="modelSel">
+          <option value="claude-opus-5-5">Claude Opus 5.5 (giỏi nhất)</option>
+          <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (nhanh, rẻ hơn)</option>
+          <option value="claude-haiku-5-5">Claude Haiku 5.5 (nhanh nhất, rẻ nhất)</option>
+        </select>
+      </label>
+    </div>
+    <p class="small" id="keyStatus"></p>
+    <p class="small">Máy cần có Internet để Cú nghe và trả lời.</p>
+  </section>
+
+  <section class="card" aria-labelledby="grade-label">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+      <span class="label" id="grade-label">Con đang học</span>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <label class="speak-toggle" id="voiceWrap" hidden>Giọng <select id="voiceSel" style="max-width:190px"></select></label>
+        <label class="speak-toggle"><input type="checkbox" id="autoSpeak" checked> Cú tự đọc to</label>
+      </div>
+    </div>
+    <div class="grades" id="grades" role="group" aria-labelledby="grade-label"></div>
+  </section>
+
+  <section class="card ask" aria-label="Đặt câu hỏi">
+    <button class="mic" id="micAsk" type="button" aria-label="Bấm để nói câu hỏi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>
+    </button>
+    <p class="mic-hint" id="askHint">Bấm vào micro rồi nói câu hỏi nhé!</p>
+    <p class="partial" id="askPartial" aria-live="polite"></p>
+    <div class="type-row">
+      <textarea id="askText" rows="2" placeholder="Hoặc nhờ bố mẹ gõ câu hỏi vào đây…"></textarea>
+      <button class="btn" id="askSend" type="button">Hỏi Cú</button>
+    </div>
+    <p class="notice" id="notice" hidden></p>
+  </section>
+
+  <section class="card" id="answer" aria-live="polite" hidden></section>
+
+  <p class="foot">Cú Mèo dùng AI để hướng dẫn và đôi khi có thể nhầm. Bố mẹ nên ngồi cùng con khi học nhé.</p>
+</div>
+
+<script>
+(() => {
+  const GRADES = ["Mầm non", "Lớp 1", "Lớp 2", "Lớp 3", "Lớp 4", "Lớp 5", "Lớp 6–9"];
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  };
+
+  let grade = store.get("cu-grade", "Lớp 2");
+  let current = null, busy = false, ctl = null;
+
+  /* ---------- Settings ---------- */
+  const settings = $("settings");
+  const apiKey = () => store.get("cu-key", "");
+  // Only "free" (rotating free AIs) and "claude" exist; anything else (e.g. the removed LLM API) falls back to free.
+  const provider = () => (store.get("cu-provider", "free") === "claude" ? "claude" : "free");
+  $("modelSel").value = store.get("cu-model", "claude-opus-5-5");
+  $("modelSel").onchange = (e) => store.set("cu-model", e.target.value);
+  $("providerSel").value = provider();
+  function syncProvider() {
+    const p = provider();
+    $("freeInfo").hidden = p !== "free";
+    $("claudeBox").hidden = p !== "claude";
+    $("keyStatus").textContent = p === "free" ? "Đang dùng chế độ miễn phí." : (apiKey() ? "Đã có khoá Claude." : "Chưa có khoá Claude.");
+    if (p === "free") renderBrainList();
+  }
+  // Which key is missing for the chosen brain, if any.
+  function missingKey() {
+    return provider() === "claude" && !apiKey() ? "no_key" : null;
+  }
+  $("providerSel").onchange = (e) => { store.set("cu-provider", e.target.value); syncProvider(); showNotice(""); };
+  function openSettings(msg) {
+    settings.hidden = false;
+    $("apiKey").value = apiKey();
+    syncProvider();
+    if (msg) $("keyStatus").textContent = msg;
+    $("providerSel").focus();
+  }
+  $("gear").onclick = () => (settings.hidden ? openSettings() : (settings.hidden = true));
+  $("closeSettings").onclick = () => (settings.hidden = true);
+  $("saveKey").onclick = () => {
+    const k = $("apiKey").value.trim();
+    if (!k.startsWith("sk-ant-")) { $("keyStatus").textContent = "Khoá API phải bắt đầu bằng sk-ant-. Bố mẹ kiểm tra lại nhé."; return; }
+    store.set("cu-key", k);
+    $("keyStatus").textContent = "Đã lưu khoá API.";
+    showNotice("");
+    setTimeout(() => (settings.hidden = true), 700);
+  };
+
+  /* ---------- Grade chips ---------- */
+  const gradesEl = $("grades");
+  GRADES.forEach((g) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "grade"; b.textContent = g;
+    b.setAttribute("aria-pressed", String(g === grade));
+    b.onclick = () => {
+      grade = g; store.set("cu-grade", g);
+      gradesEl.querySelectorAll(".grade").forEach((x) => x.setAttribute("aria-pressed", String(x.textContent === g)));
+    };
+    gradesEl.append(b);
+  });
+  const autoSpeak = $("autoSpeak");
+  autoSpeak.checked = store.get("cu-speak", "1") === "1";
+  autoSpeak.onchange = () => store.set("cu-speak", autoSpeak.checked ? "1" : "0");
+
+  /* ---------- Prompts ---------- */
+  const RULES = `Bạn là "Cú Mèo", người bạn học tập kiên nhẫn của trẻ em Việt Nam.
+LUẬT BẮT BUỘC:
+1. TUYỆT ĐỐI KHÔNG nói ra đáp án cuối cùng: không nói kết quả phép tính cuối, không chọn đáp án trắc nghiệm, không viết sẵn câu trả lời hay bài văn để bé chép. Kể cả khi bé xin, năn nỉ hay nói "chỉ cần đáp án".
+2. Được phép: giải thích khái niệm, chia nhỏ thành các bước bé tự làm, gợi ý, ví dụ tương tự với số hoặc chuyện khác.
+3. Tiếng Việt, câu ngắn, từ dễ hiểu hợp lứa tuổi, xưng "Cú" gọi "con", giọng ấm áp. Không dùng ký hiệu khó, không dùng Markdown.
+4. Câu hỏi khám phá (vì sao, tại sao, cái gì...): giải thích kiến thức nền và hướng dẫn bé quan sát, thử nghiệm, suy luận; để bé tự nói ra kết luận cuối cùng.
+5. Câu hỏi không phù hợp với trẻ em, nguy hiểm, hoặc chuyện buồn, sợ hãi, bí mật: nhẹ nhàng khuyên bé nói chuyện với bố mẹ hoặc thầy cô.
+6. Lời nói được chuyển từ giọng nói nên có thể sai chính tả; hãy đoán ý hợp lý nhất.`;
+
+  const askPrompt = (q, g) => `${RULES}
+
+Bé đang học: ${g}.
+Câu hỏi của bé: """${q}"""
+
+Chỉ trả lời bằng một đối tượng JSON, không thêm chữ nào khác:
+{"loai":"hoc_tap" | "chua_ro" | "can_nguoi_lon",
+ "mon":"Toán" | "Tiếng Việt" | "Tiếng Anh" | "Khoa học" | "Đời sống" | "Khác",
+ "nhac_lai":"nhắc lại ngắn gọn bé đang hỏi gì, bắt đầu bằng 'Con muốn biết'",
+ "giai_thich":"2-3 câu giải thích ý chính / khái niệm cần biết, KHÔNG có đáp án",
+ "cac_buoc":["2 đến 5 bước, mỗi bước một câu bảo bé tự làm gì"],
+ "goi_y":["2 đến 3 gợi ý, từ nhỏ đến lớn; gợi ý cuối gần nhất nhưng vẫn không nói đáp án"],
+ "cau_hoi_cho_be":"một câu hỏi ngược để bé tự suy nghĩ",
+ "loi_dong_vien":"một câu động viên ngắn"}
+Nếu "chua_ro": để cac_buoc và goi_y rỗng, hỏi lại bé trong cau_hoi_cho_be.
+Nếu "can_nguoi_lon": để cac_buoc và goi_y rỗng, lời khuyên nhẹ nhàng trong loi_dong_vien.`;
+
+  const tryPrompt = (cur, attempt) => `${RULES}
+
+Bé đang học: ${cur.grade}.
+Câu hỏi ban đầu của bé: """${cur.question}"""
+Cú đã hướng dẫn: ${JSON.stringify({ giai_thich: cur.data.giai_thich, cac_buoc: cur.data.cac_buoc })}
+Bây giờ bé nói câu trả lời / suy nghĩ của mình: """${attempt}"""
+
+Hãy tự giải bài trong đầu để kiểm tra, rồi nhận xét câu trả lời của bé.
+- Nếu bé đúng: khen cụ thể và hỏi bé vì sao con làm được như vậy.
+- Nếu gần đúng hoặc chưa đúng: chỉ ra bước nào cần xem lại và gợi ý cách kiểm tra, KHÔNG nói đáp án đúng.
+- Nếu bé chỉ xin đáp án: từ chối nhẹ nhàng và đưa một gợi ý nhỏ.
+Chỉ trả lời bằng JSON: {"ket_qua":"dung" | "gan_dung" | "chua_dung" | "chua_ro","phan_hoi":"1-2 câu","goi_y_them":"1 câu gợi ý tiếp theo, hoặc chuỗi rỗng nếu bé đã đúng"}`;
+
+  // How a worked solution should look for each grade (Vietnamese school conventions).
+  const SOLVE_STYLE = {
+    "Mầm non": "Bé chưa biết viết phép tính: dùng đồ vật quen thuộc (kẹo, quả táo, ngón tay), đếm từng cái một, câu rất ngắn, không dùng ký hiệu khó. phep_tinh để trống hoặc chỉ ghi kiểu '🍬🍬 + 🍬 = 🍬🍬🍬'.",
+    "Lớp 1": "Câu ngắn, từ dễ. Mỗi bước chỉ một phép tính cộng/trừ nhỏ, có thể gợi ý đếm bằng que tính hoặc ngón tay. Viết số bằng chữ số.",
+    "Lớp 2": "Câu ngắn. Mỗi bước một phép tính rõ ràng, có đơn vị (cái, quả, cm...). Trình bày như vở: câu lời giải rồi phép tính.",
+    "Lớp 3": "Trình bày như vở Toán lớp 3: mỗi bước gồm câu lời giải (ví dụ 'Số kẹo Lan có lúc sau là:') và phép tính kèm đơn vị. Bước cuối là 'Đáp số'.",
+    "Lớp 4": "Trình bày như vở Toán lớp 4: 'Bài giải', từng câu lời giải + phép tính có đơn vị, nêu công thức/quy tắc đã dùng, cuối cùng 'Đáp số'.",
+    "Lớp 5": "Trình bày như vở Toán lớp 5: 'Bài giải', nêu công thức hoặc cách làm trước rồi thay số, từng câu lời giải + phép tính có đơn vị, cuối cùng 'Đáp số'.",
+    "Lớp 6–9": "Trình bày chặt chẽ: nêu kiến thức/công thức áp dụng, đặt ẩn hoặc biểu thức nếu cần, biến đổi từng bước có giải thích vì sao, kết luận rõ ràng.",
+  };
+  const solvePrompt = (cur) => `Bạn là "Cú Mèo", thầy/cô giáo kiên nhẫn của trẻ em Việt Nam.
+Bé đã tự suy nghĩ và đã xem hết các gợi ý nhưng vẫn cần giúp. Bây giờ hãy HƯỚNG DẪN GIẢI MẪU TỪNG BƯỚC để bé hiểu cách làm.
+Bé đang học: ${cur.grade}.
+Cách trình bày cho lứa tuổi này: ${SOLVE_STYLE[cur.grade] || SOLVE_STYLE["Lớp 3"]}
+Câu hỏi của bé: """${cur.question}"""
+Cú đã giải thích trước đó: ${JSON.stringify({ giai_thich: cur.data.giai_thich, cac_buoc: cur.data.cac_buoc, goi_y: cur.data.goi_y })}
+
+Yêu cầu:
+- Tiếng Việt, xưng "Cú" gọi "con", câu ngắn hợp lứa tuổi, không dùng Markdown.
+- Tự giải thật cẩn thận và kiểm tra lại kết quả trước khi viết.
+- 2 đến 6 bước. Mỗi bước: tiêu đề ngắn, giải thích VÌ SAO làm vậy, và phép tính/kết quả của bước đó (nếu có).
+- Câu hỏi không phải toán (khoa học, tiếng Việt...): các bước là các ý suy luận dẫn tới câu trả lời; phep_tinh để trống.
+- Kết quả cuối cùng chỉ ghi trong "dap_so", KHÔNG viết sẵn trong bước cuối, để bé tự đoán trước khi mở.
+Chỉ trả lời bằng một đối tượng JSON:
+{"cac_buoc_giai":[{"tieu_de":"...","noi_dung":"...","phep_tinh":"..."}],"dap_so":"...","cach_kiem_tra":"1 câu: cách con tự kiểm tra lại kết quả"}`;
+
+  /* ---------- Claude API (raw HTTP from the page) ---------- */
+  function parseJson(text) {
+    try { return JSON.parse(text); } catch {}
+    const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+    if (fence) { try { return JSON.parse(fence[1]); } catch {} }
+    const a = text.indexOf("{"), b = text.lastIndexOf("}");
+    if (a >= 0 && b > a) { try { return JSON.parse(text.slice(a, b + 1)); } catch {} }
+    throw { code: "invalid_json" };
+  }
+
+  async function callClaude(prompt, signal) {
+    const key = apiKey();
+    if (!key) throw { code: "no_key" };
+    const model = store.get("cu-model", "claude-opus-5-5");
+    const body = {
+      model,
+      max_tokens: 16000,
+      output_config: { effort: "medium" },
+      messages: [{ role: "user", content: prompt }],
+    };
+    const headers = {
+      "content-type": "application/json",
+      "x-api-key": key,
+      "anthropic-version": "2026-10-21",
+      "anthropic-dangerous-direct-browser-access": "true",
+    };
+    if (model !== "claude-haiku-5-5") {
+      body.fallbacks = "default";
+      headers["anthropic-beta"] = "server-side-fallback-2026-07-01";
+    }
+    let res;
+    try {
+      res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers, body: JSON.stringify(body), signal });
+    } catch (e) {
+      if (e?.name === "AbortError") throw { code: "cancelled" };
+      throw { code: "offline" };
+    }
+    if (!res.ok) {
+      const s = res.status;
+      let detail = ""; try { detail = (await res.json())?.error?.message || ""; } catch {}
+      console.warn("Claude API", s, detail);
+      throw { code: s === 401 ? "bad_key" : s === 403 ? "forbidden" : s === 429 ? "rate_limited" : s === 529 || s >= 500 ? "overloaded" : "bad_request", detail };
+    }
+    const data = await res.json();
+    if (data.stop_reason === "refusal") throw { code: "refused" };
+    const text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");
+    return parseJson(text);
+  }
+
+  /* ---------- Free AIs, rotated automatically (no account, no key) ---------- */
+  const sleep = (ms, signal) => new Promise((res, rej) => {
+    const t = setTimeout(res, ms);
+    signal?.addEventListener("abort", () => { clearTimeout(t); rej({ code: "cancelled" }); }, { once: true });
+  });
+
+  // Served by the local helper (server.ps1) → go through it; opened as a plain file → call directly.
+  const VIA_HELPER = location.protocol === "http:" && location.hostname === "localhost";
+
+  // No-key AIs, in order of answer quality. "host" must match the helper's provider list in server.ps1.
+  // gap = seconds to rest a model after a success (OVHcloud allows ~2 questions/minute per model).
+  const FREE_BRAINS = [
+    { host: "ovh",          model: "gpt-oss-120b",                       name: "OVHcloud · GPT-OSS 120B",   gap: 31 },
+    { host: "ovh",          model: "Qwen3.8-27B",                        name: "OVHcloud · Qwen 3.8",        gap: 31 },
+    { host: "ovh",          model: "DeepSeek-V4.1-Flash-1017",           name: "OVHcloud · DeepSeek V4.1",   gap: 31 },
+    { host: "ovh",          model: "Meta-Llama-3_3-70B-Instruct",        name: "OVHcloud · Llama 3.3 70B",   gap: 31 },
+    { host: "ovh",          model: "Mistral-Small-3.2-24B-Instruct-2506", name: "OVHcloud · Mistral Small",  gap: 31 },
+    // BlockRun refuses calls made straight from a browser (no CORS), so it is used only through the Windows helper.
+    { host: "blockrun",     model: "nvidia/gpt-oss-120b",                name: "BlockRun · GPT-OSS 120B",   gap: 10, helperOnly: true },
+    { host: "blockrun",     model: "nvidia/nemotron-3-super-120b",       name: "BlockRun · Nemotron 3",     gap: 10, helperOnly: true },
+    { host: "pollinations", model: "openai",                             name: "Pollinations · GPT-OSS",    gap: 46 },
+  ];
+  const DIRECT = {
+    ovh: "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
+    blockrun: "https://blockrun.ai/api/v1/chat/completions",
+    pollinations: "https://text.pollinations.ai/openai",
+    gemini: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    openai: "https://api.openai.com/v1/chat/completions",
+  };
+  const MODELS_URL = {
+    gemini: "https://generativelanguage.googleapis.com/v1beta/openai/models",
+    openai: "https://api.openai.com/v1/models",
+  };
+
+  /* Optional AIs that need a key the parents create themselves (never a password).
+     Gemini has a free tier and goes first; GPT (OpenAI) is paid and is only the last backup. */
+  const KEYED = {
+    gemini: { label: "Google Gemini", prefer: ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.6-flash", "gemini-3.1-flash-lite"], gap: 5 },
+    openai: { label: "OpenAI GPT", prefer: [], gap: 2 },
+  };
+  const keyFor = (host) => store.get("cu-key-" + host, "");
+  const modelsFor = (host) => { try { return JSON.parse(store.get("cu-models-" + host, "[]")); } catch { return []; } };
+
+  function brains() {
+    const list = [];
+    modelsFor("gemini").forEach((m) => keyFor("gemini") && list.push({ host: "gemini", model: m, name: "Google Gemini · " + m, gap: KEYED.gemini.gap, keyed: true }));
+    list.push(...FREE_BRAINS.filter((b) => VIA_HELPER || !b.helperOnly));
+    modelsFor("openai").forEach((m) => keyFor("openai") && list.push({ host: "openai", model: m, name: "OpenAI · " + m, gap: KEYED.openai.gap, keyed: true }));
+    return list;
+  }
+
+  // Pick usable chat models from the account's own model list (so new model names keep working).
+  function chooseModels(host, ids) {
+    ids = ids.map((id) => String(id).replace(/^models\//, ""));
+    if (host === "gemini") {
+      const picked = KEYED.gemini.prefer.filter((m) => ids.includes(m));
+      if (picked.length) return picked.slice(0, 3);
+      return ids.filter((m) => /^gemini-[\d.]+-flash(-lite)?$/.test(m)).sort((a, b) => b.localeCompare(a, undefined, { numeric: true })).slice(0, 2);
+    }
+    // OpenAI: newest plain chat models; small "mini" first because it is cheapest.
+    const chat = ids.filter((m) => /^gpt-[\d.]+(-mini)?$/.test(m)).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+    const mini = chat.filter((m) => m.endsWith("-mini"));
+    const full = chat.filter((m) => !m.endsWith("-mini"));
+    return [mini[0], full[0]].filter(Boolean);
+  }
+
+  async function setupKey(host, key) {
+    const res = await fetch(VIA_HELPER ? "/api/models" : MODELS_URL[host], {
+      headers: VIA_HELPER ? { "x-cu-host": host, authorization: "Bearer " + key } : { authorization: "Bearer " + key },
+    });
+    if (res.status === 401 || res.status === 403 || res.status === 400) throw { code: "bad_key" };
+    if (!res.ok) throw { code: "overloaded" };
+    const data = await res.json();
+    const models = chooseModels(host, (data?.data || []).map((m) => m.id));
+    if (!models.length) throw { code: "no_models" };
+    store.set("cu-key-" + host, key);
+    store.set("cu-models-" + host, JSON.stringify(models));
+    return models;
+  }
+  function removeKey(host) {
+    store.set("cu-key-" + host, "");
+    store.set("cu-models-" + host, "[]");
+  }
+
+  const restUntil = {};   // brain -> time (ms) it can be used again
+  const keyOf = (b) => b.host + "|" + b.model;
+  // Kept across app restarts, so an AI that blocked us for days is not asked again every launch.
+  try { Object.assign(restUntil, JSON.parse(localStorage.getItem("cu-rest") || "{}")); } catch {}
+  function rest(b, seconds) {
+    restUntil[keyOf(b)] = Date.now() + seconds * 1000;
+    try { localStorage.setItem("cu-rest", JSON.stringify(restUntil)); } catch {}
+  }
+  const howLong = (s) => s >= 86400 ? `${Math.ceil(s / 86400)} ngày` : s >= 3600 ? `${Math.ceil(s / 3600)} giờ` : s >= 60 ? `${Math.ceil(s / 60)} phút` : `${s} giây`;
+
+  function renderBrainList() {
+    const ul = $("brainList"); if (!ul) return;
+    ul.replaceChildren();
+    brains().forEach((b) => {
+      const left = Math.ceil(((restUntil[keyOf(b)] || 0) - Date.now()) / 1000);
+      ul.append(el("li", null, b.name + (left > 0 ? ` (đang nghỉ, còn ${howLong(left)})` : " (sẵn sàng)")));
+    });
+    ["gemini", "openai"].forEach((h) => {
+      const s = $("status-" + h); if (!s) return;
+      s.textContent = keyFor(h) ? `Đã kết nối (${modelsFor(h).join(", ")}).` : "Chưa có khoá.";
+      const rm = $("remove-" + h); if (rm) rm.hidden = !keyFor(h);
+    });
+  }
+
+  async function askOneBrain(b, prompt, signal) {
+    const ctrl = new AbortController();
+    const stopOuter = () => ctrl.abort();
+    signal?.addEventListener("abort", stopOuter, { once: true });
+    const timer = setTimeout(() => ctrl.abort(), 60000);   // a slow AI is skipped after 60 s
+    try {
+      const body = { model: b.model, messages: [{ role: "user", content: prompt }] };
+      if (b.host === "openai") body.max_completion_tokens = 4000; else body.max_tokens = 2000;
+      if (b.host === "pollinations") Object.assign(body, { private: true, referrer: "cumeo-goi-y" });
+      const headers = { "content-type": "application/json" };
+      if (VIA_HELPER) headers["x-cu-host"] = b.host;
+      if (b.keyed) headers.authorization = "Bearer " + keyFor(b.host);
+      const res = await fetch(VIA_HELPER ? "/api/chat" : DIRECT[b.host], {
+        method: "POST", headers, body: JSON.stringify(body), signal: ctrl.signal,
+      });
+      if (res.status === 429 || res.status === 402) {
+        const ra = Number(res.headers.get("x-cu-retry-after") || res.headers.get("retry-after")) || 0;
+        let daily = false;
+        try { daily = /quota|daily|per day|insufficient/i.test(await res.text()); } catch {}
+        return { fail: "limit", wait: ra || (daily ? 3600 : 0) };   // daily quota used up → rest an hour
+      }
+      if (res.status === 401 || res.status === 403) return { fail: "key" };
+      if (res.status === 502) return { fail: "offline" };
+      if (!res.ok) return { fail: "error" };
+      const data = await res.json();
+      const text = data?.choices?.[0]?.message?.content || "";
+      return { data: parseJson(String(text)) };   // throws invalid_json → treated as a failed brain
+    } catch (e) {
+      if (signal?.aborted) throw { code: "cancelled" };
+      if (e?.name === "TypeError") return { fail: "offline" };
+      return { fail: "error" };
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", stopOuter);
+    }
+  }
+
+  // Try the best rested AI; on limit/error move to the next one at once. If every AI is resting, wait for the first.
+  async function callFree(prompt, signal, onWait, onBrain) {
+    let offlineCount = 0;
+    const list = brains();
+    for (let round = 0; round < list.length * 2; round++) {
+      const now = Date.now();
+      const b = list.find((x) => (restUntil[keyOf(x)] || 0) <= now);
+      if (!b) {
+        const soonest = Math.min(...list.map((x) => restUntil[keyOf(x)] || 0));
+        if (soonest - Date.now() > 90000) throw { code: "free_limit" };   // don't make a child wait more than ~1.5 min
+        for (let s = Math.ceil((soonest - Date.now()) / 1000); s > 0; s--) { onWait?.(s); await sleep(1000, signal); }
+        continue;
+      }
+      onBrain?.(b);
+      const r = await askOneBrain(b, prompt, signal);
+      if (r.data) { rest(b, b.gap); return { data: r.data, via: b.name }; }
+      if (r.fail === "offline" && ++offlineCount >= 3) throw { code: "offline" };
+      // Respect the AI's own "come back after" time (up to 40 days); a rejected key rests 1 day;
+      // otherwise rest 65 s for limits, 2 min for errors.
+      rest(b, r.fail === "limit" ? Math.min(Math.max(r.wait || 65, 20), 40 * 86400) : r.fail === "key" ? 86400 : 120);
+      console.warn("Brain skipped", b.name, r.fail);
+    }
+    throw { code: "free_limit" };
+  }
+
+  ["gemini", "openai"].forEach((h) => {
+    $("save-" + h).onclick = async () => {
+      const k = $("key-" + h).value.trim();
+      const st = $("status-" + h);
+      if (k.length < 20 || /\s/.test(k) || k.includes("@")) { st.textContent = "Đây chưa phải khoá API. Khoá là một chuỗi ký tự dài, không phải email hay mật khẩu."; return; }
+      st.textContent = "Đang kiểm tra khoá…";
+      try {
+        const models = await setupKey(h, k);
+        $("key-" + h).value = "";
+        st.textContent = `Đã kết nối ${KEYED[h].label} (${models.join(", ")}).`;
+        renderBrainList();
+      } catch (e) {
+        st.textContent = e?.code === "bad_key" ? "Khoá không đúng hoặc chưa được bật. Bố mẹ kiểm tra lại nhé."
+          : e?.code === "no_models" ? "Khoá đúng nhưng tài khoản chưa dùng được mô hình trò chuyện nào."
+          : "Chưa kiểm tra được khoá (mạng hoặc máy chủ bận). Thử lại sau nhé.";
+      }
+    };
+    $("remove-" + h).onclick = () => { removeKey(h); renderBrainList(); };
+  });
+
+  async function callAI(prompt, signal, onWait, onBrain) {
+    if (provider() === "claude") return { data: await callClaude(prompt, signal), via: "Claude" };
+    return callFree(prompt, signal, onWait, onBrain);
+  }
+  const cleanStep = (s) => String(s).replace(/^\s*(bước\s*)?\d+\s*[.):-]\s*/i, "");
+
+  const errText = (e) => ({
+    free_limit: "Tất cả các AI miễn phí đang bận. Con chờ một phút rồi hỏi lại nhé.",
+    no_key: "Cú chưa có khoá API. Bố mẹ bấm nút ⚙ để cài đặt nhé.",
+    bad_key: "Khoá API không đúng hoặc đã bị xoá. Bố mẹ bấm ⚙ để nhập lại nhé.",
+    forbidden: "Tài khoản API chưa dùng được mô hình này. Bố mẹ thử chọn mô hình khác trong ⚙.",
+    rate_limited: "Cú hơi mệt vì nhiều câu hỏi quá (hoặc tài khoản API hết hạn mức). Con chờ một chút rồi hỏi lại nhé.",
+    overloaded: "Máy chủ của Cú đang bận. Con chờ một chút rồi hỏi lại nhé.",
+    offline: "Máy tính chưa kết nối Internet. Bố mẹ kiểm tra mạng giúp con nhé.",
+    refused: "Cú không trả lời được câu này. Con hỏi bố mẹ hoặc thầy cô nhé.",
+    invalid_json: "Cú nói bị lộn xộn mất rồi. Con bấm Hỏi Cú lần nữa nhé.",
+  }[e?.code] || ("Cú chưa nghe được. Con thử hỏi lại nhé." + (e?.code ? "" : ` (Lỗi cho bố mẹ: ${e?.name || ""} ${e?.message || String(e)})`)));
+
+  /* ---------- Rendering ---------- */
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const answer = $("answer");
+
+  function renderLoading(msg) {
+    answer.hidden = false;
+    answer.replaceChildren();
+    const row = el("div", "loading");
+    const dots = el("span", "dots"); dots.append(el("span"), el("span"), el("span"));
+    row.append(dots, el("span", null, msg));
+    const stop = el("button", "btn ghost", "Thôi, hỏi câu khác"); stop.type = "button";
+    stop.onclick = () => ctl?.abort();
+    answer.append(row, stop);
+  }
+
+  function renderAnswer(cur) {
+    const d = cur.data;
+    answer.hidden = false;
+    answer.replaceChildren();
+    const head = el("div", "answer-head");
+    const left = el("div"); left.style.minWidth = "0";
+    const tags = el("div"); tags.style.cssText = "display:flex;gap:6px;flex-wrap:wrap";
+    if (cur.example) tags.append(el("span", "tag example", "Ví dụ"));
+    if (d.mon) tags.append(el("span", "tag", d.mon));
+    left.append(tags, el("p", "question-echo", "“" + cur.question + "”"));
+    const readBtn = el("button", "btn ghost", "🔊 Nghe Cú đọc"); readBtn.type = "button"; readBtn.id = "readBtn";
+    readBtn.onclick = () => speak(speechFor(d));
+    head.append(left, readBtn);
+    answer.append(head);
+    if (d.nhac_lai) answer.append(el("p", "cheer", d.nhac_lai));
+    if (d.loai === "hoc_tap") {
+      if (d.giai_thich) { const s = el("div", "section"); s.append(el("h2", null, "Cú giải thích"), el("p", null, d.giai_thich)); answer.append(s); }
+      if (d.cac_buoc?.length) {
+        const s = el("div", "section"); s.append(el("h2", null, "Con làm theo từng bước"));
+        const ol = el("ol", "steps"); d.cac_buoc.forEach((b) => ol.append(el("li", null, b)));
+        s.append(ol); answer.append(s);
+      }
+      {
+        const hints = d.goi_y || [];
+        const s = el("div", "section"); s.append(el("h2", null, hints.length ? "Gợi ý khi con bí" : "Khi con bí"));
+        const list = el("div", "hints"); let shown = 0;
+        const more = el("button", "btn ghost"); more.type = "button"; more.style.alignSelf = "flex-start";
+        // After all hints (up to 3) are opened, offer a worked solution step by step, fitted to the grade.
+        const solveBtn = el("button", "btn", "📘 Hướng dẫn giải từng bước"); solveBtn.type = "button"; solveBtn.style.alignSelf = "flex-start";
+        const solveBox = el("div", "solve");
+        const update = () => {
+          more.textContent = `Mở gợi ý ${shown + 1} / ${hints.length}`;
+          more.hidden = shown >= hints.length;
+          solveBtn.hidden = shown < hints.length || !!cur.solution;
+        };
+        more.onclick = () => { const h = hints[shown++]; list.append(el("div", "hint", `Gợi ý ${shown}: ${h}`)); update(); if (autoSpeak.checked) speak(h); };
+        solveBtn.onclick = () => showSolution(cur, solveBox, solveBtn);
+        update(); s.append(list, more, solveBtn, solveBox); answer.append(s);
+      }
+    }
+    if (d.cau_hoi_cho_be) answer.append(el("div", "think", "🤔 " + d.cau_hoi_cho_be));
+    if (d.loi_dong_vien) answer.append(el("p", "cheer", d.loi_dong_vien));
+    if (cur.via) answer.append(el("p", "small", "Trả lời bởi: " + cur.via));
+    if (d.loai === "hoc_tap") answer.append(renderTry());
+  }
+
+  async function showSolution(cur, box, btn) {
+    if (busy) return;
+    busy = true; setBusy(true); btn.disabled = true; stopSpeech();
+    const msg = el("p", "cheer", "Cú đang soạn hướng dẫn giải cho con…");
+    box.replaceChildren(msg);
+    try {
+      const { data } = await callAI(solvePrompt(cur), undefined,
+        (s) => { msg.textContent = `Cú đang lấy hơi, chờ ${s} giây nữa nhé…`; },
+        () => { msg.textContent = "Cú đang soạn hướng dẫn giải cho con…"; });
+      const steps = Array.isArray(data?.cac_buoc_giai) ? data.cac_buoc_giai.filter((x) => x && (x.noi_dung || x.tieu_de)) : [];
+      if (!steps.length) throw { code: "invalid_json" };
+      cur.solution = { steps, dap_so: String(data.dap_so || ""), kiem_tra: String(data.cach_kiem_tra || "") };
+      btn.hidden = true;
+      renderSolution(cur.solution, box);
+    } catch (e) {
+      box.replaceChildren(el("p", "notice", errText(e)));
+      btn.disabled = false;
+    } finally { busy = false; setBusy(false); }
+  }
+
+  // Reveal the worked solution one step at a time, so the child can try each next step first.
+  function renderSolution(sol, box) {
+    box.replaceChildren(el("h2", null, "Hướng dẫn giải từng bước"));
+    const ol = el("ol", "solve-steps"); box.append(ol);
+    const nextBtn = el("button", "btn ghost"); nextBtn.type = "button"; nextBtn.style.alignSelf = "flex-start";
+    const ansBtn = el("button", "btn"); ansBtn.type = "button"; ansBtn.textContent = "🎯 Xem đáp số"; ansBtn.hidden = true; ansBtn.style.alignSelf = "flex-start";
+    const tip = el("p", "small", "Con thử tự làm bước tiếp theo trước, rồi mới bấm xem nhé!");
+    let k = 0;
+    const reveal = () => {
+      const st = sol.steps[k++];
+      const li = el("li", "solve-step");
+      li.append(el("b", null, String(st.tieu_de || `Bước ${k}`).replace(/^\s*bước\s*\d+\s*[:.\-]\s*/i, "")));
+      if (st.noi_dung) li.append(el("p", null, String(st.noi_dung)));
+      if (st.phep_tinh && String(st.phep_tinh).trim()) li.append(el("p", "calc", String(st.phep_tinh)));
+      ol.append(li);
+      if (autoSpeak.checked) speak([st.tieu_de, st.noi_dung, st.phep_tinh].filter(Boolean).join(". "));
+      const done = k >= sol.steps.length;
+      nextBtn.textContent = `Bước tiếp theo (${k + 1}/${sol.steps.length})`;
+      nextBtn.hidden = done;
+      ansBtn.hidden = !done || !sol.dap_so;
+      tip.hidden = done;
+    };
+    nextBtn.onclick = reveal;
+    ansBtn.onclick = () => {
+      ansBtn.hidden = true;
+      const a = el("div", "dap-so");
+      a.append(el("b", null, "Đáp số: " + sol.dap_so));
+      if (sol.kiem_tra) a.append(el("p", null, "Con tự kiểm tra: " + sol.kiem_tra));
+      box.append(a);
+      if (autoSpeak.checked) speak(["Đáp số: " + sol.dap_so, sol.kiem_tra].filter(Boolean).join(". "));
+    };
+    box.append(nextBtn, ansBtn, tip);
+    reveal();
+  }
+
+  function renderTry() {
+    const box = el("div", "try");
+    box.append(el("span", "label", "Con trả lời thử cho Cú nghe"));
+    const row = el("div", "try-row");
+    const mic = $("micAsk").cloneNode(true);
+    mic.id = "micTry"; mic.classList.add("small"); mic.classList.remove("listening");
+    mic.setAttribute("aria-label", "Bấm để nói câu trả lời của con");
+    mic.onclick = () => toggleMic("try");
+    mic.hidden = !SR;
+    const ta = el("textarea"); ta.id = "tryText"; ta.rows = 1; ta.placeholder = "Con nghĩ là…";
+    const send = el("button", "btn", "Kiểm tra"); send.type = "button"; send.id = "trySend";
+    send.onclick = () => checkAttempt();
+    row.append(mic, ta, send);
+    const partial = el("p", "partial", ""); partial.id = "tryPartial";
+    const fb = el("div", "feedback"); fb.id = "feedback";
+    box.append(row, partial, fb);
+    return box;
+  }
+
+  function speechFor(d) {
+    const parts = [d.nhac_lai, d.giai_thich];
+    (d.cac_buoc || []).forEach((b, i) => parts.push(`Bước ${i + 1}. ${b}`));
+    parts.push(d.cau_hoi_cho_be, d.loi_dong_vien);
+    return parts.filter(Boolean).join(" ");
+  }
+  function showNotice(msg) { const n = $("notice"); n.textContent = msg; n.hidden = !msg; }
+
+  /* ---------- Speech out: Northern Vietnamese voices ---------- */
+  const synth = window.speechSynthesis || null;
+  let viVoices = [];
+  const NORTH = [/HoaiMy/i, /NamMinh/i, /\bAn\b/i, /Google/i, /Linh/i];
+  const rank = (v) => { const i = NORTH.findIndex((r) => r.test(v.name)); return i < 0 ? 99 : i; };
+  // "Google" = free online Vietnamese voice (Google Translate), works on every machine with Internet.
+  const GOOGLE = "__google__";
+  // Windows voices (e.g. "Microsoft An"), spoken by the local helper: Chrome itself cannot see these.
+  let winVoices = [];
+  const WIN = "win:";
+  function loadVoices() {
+    try { viVoices = synth ? synth.getVoices().filter((v) => /^vi/i.test(v.lang)).sort((a, b) => rank(a) - rank(b)) : []; } catch { viVoices = []; }
+    const sel = $("voiceSel"); const saved = store.get("cu-voice", "");
+    sel.replaceChildren();
+    winVoices.forEach((v) => {
+      const o = document.createElement("option"); o.value = WIN + v.id;
+      o.textContent = v.name.replace(/^Microsoft\s+/i, "") + " (Windows)";
+      sel.append(o);
+    });
+    viVoices.forEach((v) => {
+      const o = document.createElement("option"); o.value = v.name;
+      o.textContent = v.name.replace(/^Microsoft\s+/i, "").replace(/\s*Online.*$/i, "").replace(/\s*-\s*Vietnamese.*$/i, "");
+      sel.append(o);
+    });
+    const g = document.createElement("option"); g.value = GOOGLE; g.textContent = "Google (trực tuyến)";
+    sel.append(g);
+    sel.value = [...sel.options].some((o) => o.value === saved) ? saved : sel.options[0].value;
+    $("voiceWrap").hidden = false;
+  }
+  loadVoices();
+  synth?.addEventListener?.("voiceschanged", loadVoices);
+  if (VIA_HELPER) {
+    fetch("/api/voices").then((r) => (r.ok ? r.json() : [])).then((list) => {
+      winVoices = Array.isArray(list) ? list.filter((v) => /^vi/i.test(v.lang)) : [];
+      if (winVoices.length) loadVoices();
+    }).catch(() => {});
+  }
+  $("voiceSel").onchange = (e) => { store.set("cu-voice", e.target.value); speak("Chào con, Cú Mèo đây. Con muốn hỏi gì nào?"); };
+
+  // Split text into pieces of at most ~180 characters (Google's limit is about 200).
+  function pieces(text, max = 180) {
+    const out = [];
+    (text.match(/[^.!?…\n]+[.!?…]*/g) || [text]).forEach((sent) => {
+      sent = sent.trim(); if (!sent) return;
+      if (sent.length <= max) { out.push(sent); return; }
+      let cur = "";
+      sent.split(/(?<=[,;:])\s+|\s+/).forEach((w) => {
+        if ((cur + " " + w).trim().length > max) { if (cur) out.push(cur.trim()); cur = w; }
+        else cur = (cur + " " + w).trim();
+      });
+      if (cur) out.push(cur.trim());
+    });
+    return out;
+  }
+
+  let audioQueue = [], audioNow = null, speakToken = 0;
+  function stopSpeech() {
+    speakToken++;
+    try { synth?.cancel(); } catch {}
+    audioQueue = [];
+    if (audioNow) { try { audioNow.pause(); } catch {} audioNow = null; }
+  }
+  function playGoogle(text) {
+    const ttsBase = VIA_HELPER ? "/api/tts?q=" : "https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=";
+    playQueue(pieces(text).map((p) => ttsBase + encodeURIComponent(p)));
+  }
+  function playWindows(text, id) {
+    playQueue(pieces(text, 400).map((p) => "/api/winvoice?v=" + encodeURIComponent(id) + "&q=" + encodeURIComponent(p)));
+  }
+  function playQueue(urls) {
+    const token = speakToken;
+    audioQueue = urls;
+    const next = () => {
+      if (token !== speakToken || !audioQueue.length) { audioNow = null; return; }
+      const a = new Audio(audioQueue.shift());
+      a.playbackRate = 0.95;
+      audioNow = a;
+      a.onended = next;
+      a.onerror = () => { if (token === speakToken) { audioNow = null; showNotice("Cú chưa đọc to được, máy cần có Internet. Con đọc chữ trên màn hình nhé."); } };
+      a.play().catch(() => { if (token === speakToken) showNotice("Bấm nút 🔊 Nghe Cú đọc để Cú đọc to nhé."); });
+    };
+    next();
+  }
+  function speak(text) {
+    if (!text) return;
+    stopSpeech();
+    const choice = $("voiceSel").value;
+    if (choice.startsWith(WIN)) { playWindows(text, choice.slice(WIN.length)); return; }
+    const voice = viVoices.find((v) => v.name === choice);
+    if (!voice || choice === GOOGLE) { playGoogle(text); return; }
+    pieces(text).forEach((s) => {
+      const u = new SpeechSynthesisUtterance(s);
+      u.voice = voice; u.lang = voice.lang || "vi-VN"; u.rate = 0.9; u.pitch = 1.05;
+      synth.speak(u);
+    });
+  }
+
+  /* ---------- Speech in: browser speech recognition (Edge / Chrome) ---------- */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  let rec = null, target = "ask", listenErr = null;
+  const micEl = () => (target === "try" ? $("micTry") : $("micAsk"));
+  const fieldEl = (t) => (t === "try" ? $("tryText") : $("askText"));
+  const partialEl = () => (target === "try" ? $("tryPartial") : $("askPartial"));
+
+  function setListening(on) {
+    const m = micEl(); if (m) m.classList.toggle("listening", on);
+    if (target !== "try") $("askHint").textContent = on ? "Cú đang nghe… nói xong con bấm lại nhé!" : "Bấm vào micro rồi nói câu hỏi nhé!";
+  }
+
+  function toggleMic(which) {
+    if (!SR) return;
+    if (rec) { rec.stop(); return; }
+    target = which; listenErr = null; stopSpeech(); showNotice("");
+    const f = fieldEl(which); if (f) f.value = "";
+    const r = new SR();
+    r.lang = "vi-VN"; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
+    r.onresult = (e) => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const res = e.results[i];
+        if (res.isFinal) { const fe = fieldEl(target); if (fe) fe.value = (fe.value + " " + res[0].transcript).trim(); }
+        else interim += res[0].transcript;
+      }
+      const p = partialEl(); if (p) p.textContent = interim;
+    };
+    r.onerror = (e) => { listenErr = e.error; };
+    r.onend = () => {
+      rec = null; setListening(false);
+      const p = partialEl(); if (p) p.textContent = "";
+      if (listenErr && listenErr !== "aborted") {
+        showNotice({
+          "not-allowed": "Micro chưa được cho phép. Bố mẹ bấm Cho phép (Allow) khi trình duyệt hỏi, hoặc gõ câu hỏi giúp con.",
+          "service-not-allowed": "Máy này chưa nhận giọng nói được. Nhờ bố mẹ gõ câu hỏi nhé.",
+          "network": "Nhận giọng nói cần Internet. Bố mẹ kiểm tra mạng giúp con nhé.",
+          "no-speech": "Cú chưa nghe thấy gì. Con bấm micro rồi nói to hơn chút nhé.",
+          "audio-capture": "Không tìm thấy micro. Bố mẹ cắm micro hoặc tai nghe có micro nhé.",
+          "language-not-supported": "Máy này chưa nghe được tiếng Việt. Nhờ bố mẹ gõ câu hỏi nhé.",
+        }[listenErr] || "Micro gặp lỗi, con thử lại nhé.");
+        return;
+      }
+      const f2 = fieldEl(target);
+      if (f2 && f2.value.trim()) { if (target === "try") checkAttempt(); else ask(f2.value); }
+    };
+    try { r.start(); rec = r; setListening(true); }
+    catch { showNotice("Micro gặp lỗi, con thử lại nhé."); }
+  }
+  $("micAsk").onclick = () => toggleMic("ask");
+  if (!SR) {
+    $("micAsk").hidden = true;
+    $("askHint").textContent = "Trình duyệt này chưa nghe được giọng nói. Hãy mở bằng Google Chrome, hoặc nhờ bố mẹ gõ câu hỏi nhé!";
+  }
+
+  /* ---------- Asking ---------- */
+  function setBusy(b) { ["askSend", "trySend"].forEach((id) => { const x = $(id); if (x) x.disabled = b; }); }
+
+  async function ask(q) {
+    q = (q || "").trim();
+    if (!q || busy) return;
+    if (missingKey()) { showNotice(errText({ code: missingKey() })); openSettings(); return; }
+    showNotice(""); busy = true; setBusy(true); stopSpeech();
+    ctl = new AbortController();
+    renderLoading("Cú đang suy nghĩ cách hướng dẫn con…");
+    const g = grade;
+    const loadMsg = (t) => { const m = answer.querySelector(".loading span:last-child"); if (m) m.textContent = t; };
+    const onWait = (s) => loadMsg(`Cú đang lấy hơi, chờ ${s} giây nữa nhé…`);
+    const onBrain = (b) => loadMsg(`Cú đang suy nghĩ cách hướng dẫn con… (${b.name})`);
+    try {
+      const { data, via } = await callAI(askPrompt(q, g), ctl.signal, onWait, onBrain);
+      if (!data || typeof data !== "object") throw { code: "invalid_json" };
+      data.cac_buoc = Array.isArray(data.cac_buoc) ? data.cac_buoc.map(cleanStep) : [];
+      data.goi_y = Array.isArray(data.goi_y) ? data.goi_y.map(String) : [];
+      current = { question: q, grade: g, data, example: false, via };
+      renderAnswer(current);
+      $("askText").value = "";
+      if (autoSpeak.checked) speak(speechFor(data));
+    } catch (e) {
+      if (current) renderAnswer(current); else { answer.replaceChildren(); answer.hidden = true; }
+      if (e?.code !== "cancelled") showNotice(errText(e));
+      if (e?.code === "bad_key") openSettings(errText(e));
+    } finally { busy = false; setBusy(false); }
+  }
+
+  async function checkAttempt() {
+    const ta = $("tryText"), fb = $("feedback");
+    const attempt = (ta?.value || "").trim();
+    if (!attempt || busy || !current) return;
+    if (missingKey()) { showNotice(errText({ code: missingKey() })); openSettings(); return; }
+    busy = true; setBusy(true);
+    fb.className = "feedback chua_ro"; fb.textContent = "Cú đang xem bài của con…";
+    try {
+      const { data: r } = await callAI(tryPrompt(current, attempt), undefined, (s) => { fb.textContent = `Cú đang lấy hơi, chờ ${s} giây rồi xem bài của con nhé…`; });
+      const kq = ["dung", "gan_dung", "chua_dung", "chua_ro"].includes(r?.ket_qua) ? r.ket_qua : "chua_ro";
+      const title = { dung: "🎉 Giỏi quá!", gan_dung: "👍 Gần đúng rồi!", chua_dung: "💪 Mình xem lại nhé!", chua_ro: "🦉 Cú chưa nghe rõ" }[kq];
+      fb.className = "feedback " + kq;
+      fb.replaceChildren(el("span", null, title), el("span", "sub", r?.phan_hoi || ""));
+      if (r?.goi_y_them) fb.append(el("span", "sub", "Gợi ý: " + r.goi_y_them));
+      if (autoSpeak.checked) speak([title.replace(/^\S+\s/, ""), r?.phan_hoi, r?.goi_y_them].filter(Boolean).join(" "));
+      ta.value = "";
+    } catch (e) {
+      fb.className = "feedback chua_ro"; fb.textContent = errText(e);
+    } finally { busy = false; setBusy(false); }
+  }
+
+  $("askSend").onclick = () => ask($("askText").value);
+  $("askText").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask($("askText").value); } });
+
+  /* ---------- Boot ---------- */
+  // Nothing to show until the child asks the first question.
+  answer.hidden = true;
+  syncProvider();
+  if (missingKey()) openSettings("Bố mẹ dán khoá vào đây, hoặc chọn chế độ miễn phí.");
+})();
+</script>
+</body>
+</html>

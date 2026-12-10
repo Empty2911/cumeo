@@ -862,7 +862,11 @@ Chỉ trả lời bằng một đối tượng JSON:
     });
     const g = document.createElement("option"); g.value = GOOGLE; g.textContent = "Google (trực tuyến)";
     sel.append(g);
-    sel.value = [...sel.options].some((o) => o.value === saved) ? saved : sel.options[0].value;
+    // Default: the saved choice if still available; else a Windows voice (e.g. An) when the helper offers one;
+    // otherwise the Google online voice (on iPad / Mac / plain browsers, instead of Apple's Linh).
+    if ([...sel.options].some((o) => o.value === saved)) sel.value = saved;
+    else if (winVoices.length) sel.value = WIN + winVoices[0].id;
+    else sel.value = GOOGLE;
     $("voiceWrap").hidden = false;
   }
   loadVoices();

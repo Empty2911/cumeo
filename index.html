@@ -939,6 +939,10 @@ Chỉ trả lời bằng một đối tượng JSON:
 
   /* ---------- Speech in: browser speech recognition (Edge / Chrome) ---------- */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  // iPad / iPhone: Safari exposes webkitSpeechRecognition but it does not reliably return results,
+  // so there we use the keyboard's own dictation (the 🎤 key) instead of the in-page recognizer.
+  const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent));
+  const USE_SR = !!SR && !IOS;
   let rec = null, target = "ask", listenErr = null;
   const micEl = () => (target === "try" ? $("micTry") : $("micAsk"));
   const fieldEl = (t) => (t === "try" ? $("tryText") : $("askText"));
@@ -950,7 +954,13 @@ Chỉ trả lời bằng một đối tượng JSON:
   }
 
   function toggleMic(which) {
-    if (!SR) return;
+    if (!USE_SR) {
+      // On iPad/iPhone open the keyboard on the text box; the child uses the keyboard's 🎤 dictation key.
+      const f = fieldEl(which); if (f) { f.focus(); try { f.scrollIntoView({ block: "center" }); } catch {} }
+      if (which !== "try") $("askHint").textContent = "Bấm micro 🎤 trên bàn phím rồi nói, xong bấm Hỏi Cú nhé!";
+      showNotice("Trên iPad, con bấm vào micro 🎤 trên bàn phím để nói câu hỏi, rồi bấm Hỏi Cú.");
+      return;
+    }
     if (rec) { rec.stop(); return; }
     target = which; listenErr = null; stopSpeech(); showNotice("");
     const f = fieldEl(which); if (f) f.value = "";
@@ -987,7 +997,10 @@ Chỉ trả lời bằng một đối tượng JSON:
     catch { showNotice("Micro gặp lỗi, con thử lại nhé."); }
   }
   $("micAsk").onclick = () => toggleMic("ask");
-  if (!SR) {
+  if (IOS) {
+    // Keep the mic button (it opens the keyboard), but tell the child to use the keyboard's dictation key.
+    $("askHint").textContent = "Bấm vào ô bên dưới rồi bấm micro 🎤 trên bàn phím để nói, hoặc gõ câu hỏi.";
+  } else if (!SR) {
     $("micAsk").hidden = true;
     $("askHint").textContent = "Trình duyệt này chưa nghe được giọng nói. Hãy mở bằng Google Chrome, hoặc nhờ bố mẹ gõ câu hỏi nhé!";
   }
